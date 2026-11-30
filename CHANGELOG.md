@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `subproject-path` input, the folder of the repository a scanner project covers, so each service
+  of a monorepo is associated with its own Asset. Sent only together with `repository-url`, with a
+  warning when that is empty; left empty itself, the request is unchanged.
+
 ## [1.0.1] — Unreleased
 
 ### Changed

@@ -36612,12 +36612,23 @@ var ASSOCIATE_PROJECT_MUTATION = `
       }
     }
 `;
-async function associateProject({ apiKey, integration, projectId, companyId, repositoryUrl, branch }) {
+async function associateProject({
+  apiKey,
+  integration,
+  projectId,
+  companyId,
+  repositoryUrl,
+  branch,
+  subprojectPath
+}) {
   const input = { integration, projectId, companyId };
   if (repositoryUrl) {
     input.repositoryUrl = repositoryUrl;
     if (branch) {
       input.branches = [branch];
+    }
+    if (subprojectPath) {
+      input.subprojectPath = subprojectPath;
     }
   }
   const response = await axios_default.post(
@@ -36667,9 +36678,15 @@ async function run() {
     }
     const repositoryUrl = getInput("repository-url") || resolveRepositoryUrl(envReader);
     const branch = getInput("branch") || resolveBranch(envReader);
+    const subprojectPath = getInput("subproject-path");
     if (branch && !repositoryUrl) {
       warning(
         "branch was resolved but repository-url is empty, so Conviso will ignore the branch. Set the repository-url input to associate this scan with a branch."
+      );
+    }
+    if (subprojectPath && !repositoryUrl) {
+      warning(
+        "subproject-path is set but repository-url is empty, so the folder will not be sent. Set the repository-url input to associate this scan with a folder of the repository."
       );
     }
     const result = await associateProject({
@@ -36678,7 +36695,8 @@ async function run() {
       projectId,
       companyId,
       repositoryUrl,
-      branch
+      branch,
+      subprojectPath
     });
     info(`Response from Conviso: ${JSON.stringify(result, null, 2)}`);
     const asset = result?.data?.associateProject?.data?.asset;

@@ -1,7 +1,7 @@
 # Branch association
 
-How `repository-url` and `branch` behave, and why the action is built the way it is. The API
-contract described here was verified against the Conviso backend.
+How `repository-url`, `branch` and `subproject-path` behave, and why the action is built the way
+it is. The API contract described here was verified against the Conviso backend.
 
 ## The contract
 
@@ -14,22 +14,23 @@ The `associateProject` mutation accepts:
 | `projectId`      | `ID`       | no       | always              |
 | `repositoryUrl`  | `String`   | no       | when resolved       |
 | `branches`       | `[String]` | no       | only alongside `repositoryUrl` |
-| `subprojectPath` | `String`   | no       | never — out of scope (monorepos) |
+| `subprojectPath` | `String`   | no       | when set, only alongside `repositoryUrl` |
 | `projectIds`     | `[ID]`     | no       | never — deprecated, and incompatible with `repositoryUrl` |
 
 ## The gate that defines everything
 
-`branches` **only takes effect** when `repositoryUrl` is present.
+`branches` and `subprojectPath` **only take effect** when `repositoryUrl` is present.
 
-The consequence the action is designed around: **sending `branches` without `repositoryUrl` is a
-silent no-op.** No error, no warning from the API — the value is discarded and the association
-falls back to the legacy, name-based path. That is why the action warns locally instead of relying
-on the response, and why `repositoryUrl` and `branch` were introduced together rather than one
-after the other.
+The consequence the action is designed around: **sending `branches` or `subprojectPath` without
+`repositoryUrl` is a silent no-op.** No error, no warning from the API — the value is discarded and
+the association falls back to the legacy, name-based path. That is why the action never sends
+either one without `repositoryUrl` and warns locally instead of relying on the response, and why
+`repositoryUrl` and `branch` were introduced together rather than one after the other.
 
-When the gate passes, the backend identifies the Asset by repository rather than by name, creates
-a `Branch` per declared branch, and stamps a separate `ImportedScan` per branch. An older scan
-with no branch is adopted by the default branch instead of being duplicated.
+When the gate passes, the backend identifies the Asset by repository — and by folder, when
+`subprojectPath` is sent — rather than by name, creates a `Branch` per declared branch, and stamps
+a separate `ImportedScan` per branch. An older scan with no branch is adopted by the default
+branch instead of being duplicated.
 
 ### One project per repository URL
 
@@ -39,9 +40,9 @@ singular `projectId`, so it is compliant by construction. Do not migrate it to `
 
 ## Why the values travel in GraphQL variables
 
-The mutation is a static document and every value is sent under `variables`. `repository-url` and
-`branch` are free-form strings coming from the workflow environment; interpolated into the query
-text, a branch named `x") { id } } mutation evil {` would rewrite the document. There is a
+The mutation is a static document and every value is sent under `variables`. `repository-url`,
+`branch` and `subproject-path` are free-form strings coming from the workflow; interpolated into
+the query text, a branch named `x") { id } } mutation evil {` would rewrite the document. There is a
 regression test for exactly that name in
 [src/tests/associateProject.test.ts](../src/tests/associateProject.test.ts).
 
@@ -68,7 +69,6 @@ regression test for exactly that name in
 
 ## Out of scope, on purpose
 
-- `subprojectPath` (monorepo support).
 - More than one branch per call.
 - Making the API endpoint configurable — it is hardcoded to
   `https://app.convisoappsec.com/graphql`. On-premise installations would need an input here; the

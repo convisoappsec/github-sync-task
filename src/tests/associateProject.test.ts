@@ -111,6 +111,54 @@ describe('associateProject', () => {
         expect(sentInput()).not.toHaveProperty('repositoryUrl');
     });
 
+    it('sends subprojectPath alongside repositoryUrl', async () => {
+        await associateProject({
+            ...baseArgs,
+            repositoryUrl: 'https://github.com/acme/shop',
+            branch: 'main',
+            subprojectPath: 'services/auth',
+        });
+
+        expect(sentInput()).toEqual({
+            integration: 'CONVISO_SCANNER',
+            projectId: '42',
+            companyId: '99',
+            repositoryUrl: 'https://github.com/acme/shop',
+            branches: ['main'],
+            subprojectPath: 'services/auth',
+        });
+    });
+
+    // An unset input arrives as '', which must not reach the API as an empty path.
+    it('omits subprojectPath when it is empty', async () => {
+        await associateProject({
+            ...baseArgs,
+            repositoryUrl: 'https://github.com/acme/shop',
+            branch: 'main',
+            subprojectPath: '',
+        });
+
+        expect(sentInput()).toEqual({
+            integration: 'CONVISO_SCANNER',
+            projectId: '42',
+            companyId: '99',
+            repositoryUrl: 'https://github.com/acme/shop',
+            branches: ['main'],
+        });
+    });
+
+    // Same gate as branches: the API discards a subproject path that arrives without a
+    // repositoryUrl, so sending it alone would silently do nothing.
+    it('never sends subprojectPath without a repositoryUrl', async () => {
+        await associateProject({ ...baseArgs, subprojectPath: 'services/auth' });
+
+        expect(sentInput()).toEqual({
+            integration: 'CONVISO_SCANNER',
+            projectId: '42',
+            companyId: '99',
+        });
+    });
+
     // Regression: these values come from the workflow environment. Interpolated into the
     // query text, a name like this one would rewrite the document.
     it('keeps the query intact when a branch name contains GraphQL syntax', async () => {

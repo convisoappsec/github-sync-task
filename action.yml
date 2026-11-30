@@ -37,6 +37,14 @@ inputs:
       request's target branch on pull_request events).
     required: false
     default: ''
+  subproject-path:
+    description: >-
+      Folder inside the repository that this scanner project covers, relative to the repository
+      root (e.g., services/auth). Use it when several scanner projects share one repository
+      (monorepo), one folder per project. Only takes effect together with `repository-url`.
+      Leave empty to associate the scan with the repository as a whole.
+    required: false
+    default: ''
 
 outputs:
   asset-id:

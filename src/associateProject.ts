@@ -11,6 +11,7 @@ export interface AssociateProjectInput {
     companyId: string;
     repositoryUrl?: string;
     branch?: string;
+    subprojectPath?: string;
 }
 
 /**
@@ -38,9 +39,9 @@ export const CONVISO_GRAPHQL_ENDPOINT = 'https://app.convisoappsec.com/graphql';
 /**
  * The mutation is a static document and every value travels in `variables`.
  *
- * Interpolating values into the query text would let a branch or repository name
- * containing quotes or braces rewrite the document, since both come from the workflow
- * environment rather than from us. `integration` is a GraphQL enum, but as a variable it
+ * Interpolating values into the query text would let a branch, repository or folder name
+ * containing quotes or braces rewrite the document, since all of them come from the
+ * workflow rather than from us. `integration` is a GraphQL enum, but as a variable it
  * is sent as a plain string ("DEPENDENCY_TRACK") and coerced server-side, so it needs no
  * special casing either.
  */
@@ -62,20 +63,26 @@ const ASSOCIATE_PROJECT_MUTATION = `
  * Calls the GQL endpoint with the given input, sending x-api-key as a header.
  */
 export async function associateProject(
-    { apiKey, integration, projectId, companyId, repositoryUrl, branch }: AssociateProjectInput
+    {
+        apiKey, integration, projectId, companyId, repositoryUrl, branch, subprojectPath,
+    }: AssociateProjectInput
 ): Promise<AssociateProjectResponse> {
 
     const input: Record<string, unknown> = { integration, projectId, companyId };
 
-    // Both fields are omitted rather than sent empty, so a call that does not use the
-    // feature stays byte-for-byte the request this action has always made.
+    // Omitted rather than sent empty, so a call that sets none of these fields sends just
+    // integration, projectId and companyId.
     if (repositoryUrl) {
         input.repositoryUrl = repositoryUrl;
 
-        // The API only honours branches alongside a repositoryUrl — without one it
-        // discards them silently. Sending a branch on its own would look like it worked.
+        // The API only honours branches and a subproject path alongside a repositoryUrl —
+        // without one it discards them silently (docs/branch-association.md). Sending either
+        // on its own would look like it worked.
         if (branch) {
             input.branches = [branch];
+        }
+        if (subprojectPath) {
+            input.subprojectPath = subprojectPath;
         }
     }
 
