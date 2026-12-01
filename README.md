@@ -193,9 +193,8 @@ jobs:
 
 - **Write the path from the repository root**, the way it appears in the repository
   (`services/auth`), not from the job's working directory.
-- **Spell a folder the same way every time.** The path is matched as written, so
-  `services/auth`, `services/auth/` and `./services/auth` would become three different Assets.
-  Leave out the leading `./` and the slashes at either end.
+- **Write the folder the same way in every step**, without a leading `./` or slashes at either
+  end: `services/auth`, not `./services/auth/`.
 - **Use a distinct path per project.** Two scanner projects on the same repository and branch
   are told apart by their folder.
 - **Adding a folder to a step that already syncs creates a new Asset.** The Asset the scanner
@@ -206,7 +205,10 @@ jobs:
   defaults to the workflow's own repository, so the common case needs nothing else. If it ends up
   empty, the action leaves the folder out of the request and emits a warning; the run still
   succeeds.
-- **Leaving `subproject-path` empty** associates the scan with the repository as a whole.
+- **Leaving `subproject-path` empty** associates the scan with the repository as a whole. In a
+  repository declared as a monorepo in Conviso Platform, the association is refused without a
+  folder; the refusal shows in the step log and
+  [does not fail the step](docs/publishing-marketplace.md#8-known-behaviour).
 
 ### Using the outputs
 
