@@ -205,10 +205,7 @@ jobs:
   defaults to the workflow's own repository, so the common case needs nothing else. If it ends up
   empty, the action leaves the folder out of the request and emits a warning; the run still
   succeeds.
-- **Leaving `subproject-path` empty** associates the scan with the repository as a whole. In a
-  repository declared as a monorepo in Conviso Platform, the association is refused without a
-  folder; the refusal shows in the step log and
-  [does not fail the step](docs/publishing-marketplace.md#8-known-behaviour).
+- **Leaving `subproject-path` empty** associates the scan with the repository as a whole.
 
 ### Using the outputs
 
