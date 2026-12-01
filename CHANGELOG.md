@@ -17,6 +17,12 @@ All notable changes to this project are documented here. The format follows
 - Branch association no longer depends on a per-company feature flag in Conviso Platform: sending
   `repository-url` is enough. The docs stop describing the flag.
 
+### Fixed
+
+- The runner failing to load the action (`Unrecognized named-value: 'secrets'`): the `api-key`
+  description in `action.yml` carried a `${{ secrets.CONVISO_API_KEY }}` example, and the runner
+  evaluates expressions anywhere in that file.
+
 ## [1.0.1] — 2026-09-01
 
 ### Changed

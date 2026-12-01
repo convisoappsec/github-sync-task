@@ -10,7 +10,7 @@ branding:
 
 inputs:
   api-key:
-    description: 'API Key used to authenticate requests to the Conviso GraphQL endpoint. Always pass it from a secret, e.g. ${{ secrets.CONVISO_API_KEY }}.'
+    description: 'API Key used to authenticate requests to the Conviso GraphQL endpoint. Always pass it from a repository or organization secret, such as CONVISO_API_KEY.'
     required: true
   project-id:
     description: 'Project ID from the external scanner (e.g., Fortify, Checkmarx, Dependency Track).'

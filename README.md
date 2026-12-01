@@ -250,6 +250,7 @@ github-sync-task/
 │     ├─ associateProject.test.ts   # Unit tests for the request payload
 │     ├─ workflowContext.test.ts    # Unit tests for the context resolution
 │     ├─ main.test.ts               # Unit tests for the wiring
+│     ├─ actionMetadata.test.ts     # Guards action.yml against what fails it on the runner
 │     └─ e2e.ts                     # End-to-end run against Conviso Platform
 ├─ dist/
 │  ├─ index.js                      # Bundled action — committed, this is what runs
