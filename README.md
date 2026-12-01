@@ -198,6 +198,10 @@ jobs:
   Leave out the leading `./` and the slashes at either end.
 - **Use a distinct path per project.** Two scanner projects on the same repository and branch
   are told apart by their folder.
+- **Adding a folder to a step that already syncs creates a new Asset.** The Asset the scanner
+  project was associated with until then is left as it was: it keeps its findings history and
+  stays linked to the same scanner project, so a sync on it pulls that project again. Review it in
+  Conviso Platform after the switch.
 - **`subproject-path` only takes effect together with `repository-url`.** `repository-url`
   defaults to the workflow's own repository, so the common case needs nothing else. If it ends up
   empty, the action leaves the folder out of the request and emits a warning; the run still
