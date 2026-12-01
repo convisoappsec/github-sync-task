@@ -194,7 +194,9 @@ jobs:
 - **Write the path from the repository root**, the way it appears in the repository
   (`services/auth`), not from the job's working directory.
 - **Write the folder the same way in every step**, without a leading `./` or slashes at either
-  end: `services/auth`, not `./services/auth/`.
+  end: `services/auth`, not `./services/auth/`. For now Conviso Platform compares folders exactly
+  as written, so `services/auth/` and `services/auth` become two Assets. Once it normalizes them,
+  a leading `./` and slashes at either end stop mattering, but letter case still does.
 - **Use a distinct path per project.** Two scanner projects on the same repository and branch
   are told apart by their folder.
 - **Adding a folder to a step that already syncs creates a new Asset.** The Asset the scanner
