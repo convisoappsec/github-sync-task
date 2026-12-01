@@ -22,6 +22,8 @@ All notable changes to this project are documented here. The format follows
 - The runner failing to load the action (`Unrecognized named-value: 'secrets'`): the `api-key`
   description in `action.yml` carried a `${{ secrets.CONVISO_API_KEY }}` example, and the runner
   evaluates expressions anywhere in that file.
+- The docs no longer say the Asset is renamed after the repository (`org/repo`) once
+  `repository-url` is set: Conviso Platform keeps the scanner's project name.
 
 ## [1.0.1] — 2026-09-01
 

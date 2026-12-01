@@ -26,8 +26,8 @@ inputs:
     description: >-
       Repository this scan belongs to (e.g., https://github.com/org/repo). When set, the Asset in
       Conviso Platform becomes a repository and `branch` below is recorded as one of its branches.
-      Defaults to the workflow's own repository ($GITHUB_SERVER_URL/$GITHUB_REPOSITORY). Note: the
-      Asset is then named after the repository (org/repo) instead of the scanner's project name.
+      Defaults to the workflow's own repository ($GITHUB_SERVER_URL/$GITHUB_REPOSITORY). The Asset
+      keeps the scanner's project name.
     required: false
     default: ''
   branch:

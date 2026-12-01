@@ -124,13 +124,13 @@ Passing them explicitly overrides the detection:
           branch: 'main'                                 # Optional, defaults to this run's branch
 ```
 
-Three things to know before turning this on:
+Two things to know before turning this on:
 
 - **`branch` only takes effect together with `repository-url`.** Sent on its own, Conviso Platform
   ignores it. The action emits a warning when it detects that combination, but the run still
   succeeds.
-- **The Asset gets renamed.** Once associated with a repository, the Asset in Conviso Platform is
-  named after the repository (`org/repo`) rather than the project name reported by the scanner.
+- **The Asset keeps the scanner's project name.** Associating it with a repository changes how
+  Conviso Platform identifies the Asset, not what it is called.
 
 ### Pull requests
 
