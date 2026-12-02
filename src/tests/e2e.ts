@@ -35,6 +35,8 @@ if (!API_KEY || !COMPANY_ID || !PROJECT_ID) {
 // Optional: left empty, the action falls back to the workflow variables below.
 const REPOSITORY_URL = process.env.CONVISO_REPOSITORY_URL || '';
 const BRANCH = process.env.CONVISO_BRANCH || '';
+// Optional, with no fallback: a folder of the repository, for a monorepo (e.g. services/auth).
+const SUBPROJECT_PATH = process.env.CONVISO_SUBPROJECT_PATH || '';
 
 // The runner writes step outputs to a file it points GITHUB_OUTPUT at. Standing one up
 // here keeps `core.setOutput` on its normal path and lets us show what the step exported.
@@ -51,9 +53,10 @@ const env: NodeJS.ProcessEnv = {
     'INPUT_COMPANY-ID': COMPANY_ID,
     'INPUT_REPOSITORY-URL': REPOSITORY_URL,
     'INPUT_BRANCH': BRANCH,
+    'INPUT_SUBPROJECT-PATH': SUBPROJECT_PATH,
     GITHUB_OUTPUT: outputFile,
 
-    // Uncomment to exercise the auto-detection instead of passing the two inputs above.
+    // Uncomment to exercise the auto-detection instead of passing repository-url and branch.
     // GITHUB_SERVER_URL: 'https://github.com',
     // GITHUB_REPOSITORY: 'org/repo',
     // GITHUB_REF: 'refs/heads/main',

@@ -4,14 +4,33 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.1] — Unreleased
+## [1.1.0] — 2026-12-02
+
+### Added
+
+- `subproject-path` input, the folder of the repository a scanner project covers, so each service
+  of a monorepo is associated with its own Asset. Sent only together with `repository-url`, with a
+  warning when that is empty; left empty itself, the request is unchanged.
+
+### Changed
+
+- Branch association no longer depends on a per-company feature flag in Conviso Platform: sending
+  `repository-url` is enough. The docs stop describing the flag.
+
+### Fixed
+
+- The runner failing to load the action (`Unrecognized named-value: 'secrets'`): the `api-key`
+  description in `action.yml` carried a `${{ secrets.CONVISO_API_KEY }}` example, and the runner
+  evaluates expressions anywhere in that file.
+- The docs no longer say the Asset is renamed after the repository (`org/repo`) once
+  `repository-url` is set: Conviso Platform keeps the scanner's project name.
+
+## [1.0.1] — 2026-09-01
 
 ### Changed
 
 - Marketplace display name from **Conviso GitHub Sync Task** to **Sync External Scans with Conviso**.
   Workflows keep using `convisoappsec/github-sync-task@v1`.
-- Branch association no longer depends on a per-company feature flag in Conviso Platform: sending
-  `repository-url` is enough. The docs stop describing the flag.
 
 ## [1.0.0] — 2026-08-10
 

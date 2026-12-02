@@ -140,6 +140,22 @@ describe('run', () => {
         });
     });
 
+    it('passes the subproject-path input through to the API call', async () => {
+        withInputs({ ...requiredInputs, 'subproject-path': 'services/auth' });
+        withEnvironment({
+            GITHUB_SERVER_URL: 'https://github.com',
+            GITHUB_REPOSITORY: 'acme/shop',
+            GITHUB_REF: 'refs/heads/main',
+        });
+
+        await run();
+
+        expect(sentArgs()).toMatchObject({
+            repositoryUrl: 'https://github.com/acme/shop',
+            subprojectPath: 'services/auth',
+        });
+    });
+
     // The API drops a branch that arrives without a repository, so this combination has
     // to be called out — otherwise the step is green and the branch is nowhere.
     it('warns when a branch was resolved without a repository, and still succeeds', async () => {
@@ -148,6 +164,16 @@ describe('run', () => {
         await run();
 
         expect(mockedCore.warning).toHaveBeenCalledWith(expect.stringContaining('repository-url'));
+        expect(mockedCore.setFailed).not.toHaveBeenCalled();
+    });
+
+    // Same silent drop as the branch: the folder only counts alongside a repository.
+    it('warns when subproject-path is set without a repository, and still succeeds', async () => {
+        withInputs({ ...requiredInputs, 'subproject-path': 'services/auth' });
+
+        await run();
+
+        expect(mockedCore.warning).toHaveBeenCalledWith(expect.stringContaining('subproject-path'));
         expect(mockedCore.setFailed).not.toHaveBeenCalled();
     });
 

@@ -18,6 +18,7 @@ repository and branch the scan came from.
   - [Usage](#usage)
     - [Associating a branch](#associating-a-branch)
     - [Pull requests](#pull-requests)
+    - [Monorepos](#monorepos)
     - [Using the outputs](#using-the-outputs)
   - [Prerequisites](#prerequisites)
   - [Project structure](#project-structure)
@@ -34,10 +35,12 @@ repository and branch the scan came from.
 ## Features
 
 - **Custom inputs**: accepts `api-key`, `project-id`, `integration` and `company-id`, plus the
-  optional `repository-url` and `branch`.
+  optional `repository-url`, `branch` and `subproject-path`.
 - **Branch awareness**: associates the scan with a specific repository and branch, so findings
   land on the branch they came from — resolved from the workflow's own context, so the common
   case needs no extra YAML.
+- **Monorepo support**: associates each scanner project with the folder of the repository it
+  covers.
 - **GraphQL integration**: executes a mutation against the Conviso GraphQL API to associate a
   project from Checkmarx, Dependency Track, Fortify, or any other integration Conviso has.
 - **Outputs**: exposes the associated Asset's id and name to later steps.
@@ -80,14 +83,15 @@ configuration.
 
 ## Inputs
 
-| Input            | Required | Default                                            | Description |
-|------------------|----------|----------------------------------------------------|-------------|
-| `api-key`        | **yes**  | —                                                  | API key used to authenticate requests to the Conviso GraphQL endpoint. Pass it from a secret. |
-| `integration`    | **yes**  | —                                                  | Name of the integration in Conviso's GraphQL schema (e.g. `CONVISO_SCANNER`, `DEPENDENCY_TRACK`, `FORTIFY`, `CHECKMARX`). |
-| `company-id`     | **yes**  | —                                                  | Company ID in Conviso Platform. |
-| `project-id`     | no       | —                                                  | Project ID from the external scanner. |
-| `repository-url` | no       | `$GITHUB_SERVER_URL/$GITHUB_REPOSITORY`            | Repository this scan belongs to. When set, the Asset in Conviso Platform becomes a repository and `branch` is recorded as one of its branches. |
-| `branch`         | no       | the branch that triggered the run                   | Branch this scan covers. Only takes effect together with `repository-url`. |
+| Input             | Required | Default                                            | Description |
+|-------------------|----------|----------------------------------------------------|-------------|
+| `api-key`         | **yes**  | —                                                  | API key used to authenticate requests to the Conviso GraphQL endpoint. Pass it from a secret. |
+| `integration`     | **yes**  | —                                                  | Name of the integration in Conviso's GraphQL schema (e.g. `CONVISO_SCANNER`, `DEPENDENCY_TRACK`, `FORTIFY`, `CHECKMARX`). |
+| `company-id`      | **yes**  | —                                                  | Company ID in Conviso Platform. |
+| `project-id`      | no       | —                                                  | Project ID from the external scanner. |
+| `repository-url`  | no       | `$GITHUB_SERVER_URL/$GITHUB_REPOSITORY`            | Repository this scan belongs to. When set, the Asset in Conviso Platform becomes a repository and `branch` is recorded as one of its branches. |
+| `branch`          | no       | the branch that triggered the run                   | Branch this scan covers. Only takes effect together with `repository-url`. |
+| `subproject-path` | no       | —                                                  | Folder inside the repository this scanner project covers, relative to the root (e.g. `services/auth`). Only takes effect together with `repository-url`. See [Monorepos](#monorepos). |
 
 ## Outputs
 
@@ -120,13 +124,13 @@ Passing them explicitly overrides the detection:
           branch: 'main'                                 # Optional, defaults to this run's branch
 ```
 
-Three things to know before turning this on:
+Two things to know before turning this on:
 
 - **`branch` only takes effect together with `repository-url`.** Sent on its own, Conviso Platform
   ignores it. The action emits a warning when it detects that combination, but the run still
   succeeds.
-- **The Asset gets renamed.** Once associated with a repository, the Asset in Conviso Platform is
-  named after the repository (`org/repo`) rather than the project name reported by the scanner.
+- **The Asset keeps the scanner's project name.** Associating it with a repository changes how
+  Conviso Platform identifies the Asset, not what it is called.
 
 ### Pull requests
 
@@ -152,6 +156,58 @@ jobs:
 
 If you would rather record the branch the pull request came *from*, pass it explicitly:
 `branch: ${{ github.head_ref }}`.
+
+### Monorepos
+
+When one repository holds several services, each scanned by its own scanner project, give each
+project the folder it covers with `subproject-path`. Conviso Platform identifies the Asset by the
+repository **and** the folder, so every service gets its own Asset instead of all of them sharing
+the repository's.
+
+For a repository `acme/shop` with `services/auth` and `services/payments`, each scanned by its own
+Dependency Track project, call the action once per project:
+
+```yaml
+jobs:
+  conviso-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sync services/auth
+        uses: convisoappsec/github-sync-task@v1
+        with:
+          api-key: ${{ secrets.CONVISO_API_KEY }}
+          integration: 'DEPENDENCY_TRACK'
+          company-id: '99'
+          project-id: 'auth-project-id'
+          subproject-path: 'services/auth'
+
+      - name: Sync services/payments
+        uses: convisoappsec/github-sync-task@v1
+        with:
+          api-key: ${{ secrets.CONVISO_API_KEY }}
+          integration: 'DEPENDENCY_TRACK'
+          company-id: '99'
+          project-id: 'payments-project-id'
+          subproject-path: 'services/payments'
+```
+
+- **Write the path from the repository root**, the way it appears in the repository
+  (`services/auth`), not from the job's working directory.
+- **Write the folder the same way in every step**, without a leading `./` or slashes at either
+  end: `services/auth`, not `./services/auth/`. For now Conviso Platform compares folders exactly
+  as written, so `services/auth/` and `services/auth` become two Assets. Once it normalizes them,
+  a leading `./` and slashes at either end stop mattering, but letter case still does.
+- **Use a distinct path per project.** Two scanner projects on the same repository and branch
+  are told apart by their folder.
+- **Adding a folder to a step that already syncs creates a new Asset.** The Asset the scanner
+  project was associated with until then is left as it was: it keeps its findings history and
+  stays linked to the same scanner project, so a sync on it pulls that project again. Review it in
+  Conviso Platform after the switch.
+- **`subproject-path` only takes effect together with `repository-url`.** `repository-url`
+  defaults to the workflow's own repository, so the common case needs nothing else. If it ends up
+  empty, the action leaves the folder out of the request and emits a warning; the run still
+  succeeds.
+- **Leaving `subproject-path` empty** associates the scan with the repository as a whole.
 
 ### Using the outputs
 
@@ -193,6 +249,7 @@ github-sync-task/
 │     ├─ associateProject.test.ts   # Unit tests for the request payload
 │     ├─ workflowContext.test.ts    # Unit tests for the context resolution
 │     ├─ main.test.ts               # Unit tests for the wiring
+│     ├─ actionMetadata.test.ts     # Guards action.yml against what fails it on the runner
 │     └─ e2e.ts                     # End-to-end run against Conviso Platform
 ├─ dist/
 │  ├─ index.js                      # Bundled action — committed, this is what runs
@@ -255,7 +312,8 @@ CONVISO_API_KEY=<key> CONVISO_COMPANY_ID=<id> CONVISO_PROJECT_ID=<id> \
 ```
 
 `CONVISO_REPOSITORY_URL` and `CONVISO_BRANCH` are optional; leaving them out exercises the
-fallback to the workflow variables. The step's outputs are printed at the end.
+fallback to the workflow variables. `CONVISO_SUBPROJECT_PATH` is optional too, and has no
+fallback. The step's outputs are printed at the end.
 
 To exercise the action inside a real workflow before releasing it, reference the checkout itself:
 

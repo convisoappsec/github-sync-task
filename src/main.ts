@@ -26,13 +26,22 @@ export async function run(): Promise<void> {
             || resolveRepositoryUrl(envReader);
         const branch = core.getInput('branch')
             || resolveBranch(envReader);
+        // No workflow fallback: which folder a scanner project covers is not something
+        // the runner knows.
+        const subprojectPath = core.getInput('subproject-path');
 
-        // Conviso only records branches for a repository, and drops them without a word
-        // otherwise. Say so here, or the branch vanishes with the run still reporting success.
+        // Conviso only records branches and folders for a repository, and drops them without
+        // a word otherwise. Say so here, or they vanish with the run still reporting success.
         if (branch && !repositoryUrl) {
             core.warning(
                 'branch was resolved but repository-url is empty, so Conviso will ignore the branch. '
                 + 'Set the repository-url input to associate this scan with a branch.'
+            );
+        }
+        if (subprojectPath && !repositoryUrl) {
+            core.warning(
+                'subproject-path is set but repository-url is empty, so the folder will not be sent. '
+                + 'Set the repository-url input to associate this scan with a folder of the repository.'
             );
         }
 
@@ -44,6 +53,7 @@ export async function run(): Promise<void> {
             companyId,
             repositoryUrl,
             branch,
+            subprojectPath,
         });
 
         // 4. Log or handle the result

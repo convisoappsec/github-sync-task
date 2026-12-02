@@ -10,7 +10,7 @@ branding:
 
 inputs:
   api-key:
-    description: 'API Key used to authenticate requests to the Conviso GraphQL endpoint. Always pass it from a secret, e.g. ${{ secrets.CONVISO_API_KEY }}.'
+    description: 'API Key used to authenticate requests to the Conviso GraphQL endpoint. Always pass it from a repository or organization secret, such as CONVISO_API_KEY.'
     required: true
   project-id:
     description: 'Project ID from the external scanner (e.g., Fortify, Checkmarx, Dependency Track).'
@@ -26,8 +26,8 @@ inputs:
     description: >-
       Repository this scan belongs to (e.g., https://github.com/org/repo). When set, the Asset in
       Conviso Platform becomes a repository and `branch` below is recorded as one of its branches.
-      Defaults to the workflow's own repository ($GITHUB_SERVER_URL/$GITHUB_REPOSITORY). Note: the
-      Asset is then named after the repository (org/repo) instead of the scanner's project name.
+      Defaults to the workflow's own repository ($GITHUB_SERVER_URL/$GITHUB_REPOSITORY). The Asset
+      keeps the scanner's project name.
     required: false
     default: ''
   branch:
@@ -35,6 +35,14 @@ inputs:
       Branch this scan covers. Only takes effect together with `repository-url` — without it,
       Conviso Platform ignores the branch. Defaults to the branch that triggered the run (the pull
       request's target branch on pull_request events).
+    required: false
+    default: ''
+  subproject-path:
+    description: >-
+      Folder inside the repository that this scanner project covers, relative to the repository
+      root (e.g., services/auth). Use it when several scanner projects share one repository
+      (monorepo), one folder per project. Only takes effect together with `repository-url`.
+      Leave empty to associate the scan with the repository as a whole.
     required: false
     default: ''
 
